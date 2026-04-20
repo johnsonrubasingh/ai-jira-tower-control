@@ -2,6 +2,9 @@
     "name":  "ai-jira-tower-control",
     "private":  true,
     "version":  "0.1.0",
+    "engines":  {
+                    "node":  "20.19.5"
+                },
     "packageManager":  "pnpm@10.33.0",
     "scripts":  {
                     "dev":  "corepack pnpm -r --parallel dev",
