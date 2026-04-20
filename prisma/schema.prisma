@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../apps/backend/src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  owner
+  viewer
+}
+
+enum SyncJobType {
+  manual_sync
+  scheduled_refresh
+  weekly_report
+}
+
+enum JobStatus {
+  idle
+  running
+  success
+  error
+}
+
+model Organization {
+  id          String          @id @default(cuid())
+  name        String
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  users       User[]
+  connections JiraConnection[]
+  reports     WeeklyReport[]
+  syncRuns    SyncRun[]
+}
+
+model User {
+  id             String       @id @default(cuid())
+  email          String       @unique
+  role           UserRole
+  organizationId String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model JiraConnection {
+  id               String       @id @default(cuid())
+  organizationId   String
+  cloudId          String?
+  siteUrl          String?
+  authMode         String       @default("mock")
+  encryptedToken   String?
+  lastSyncedAt     DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model WeeklyReport {
+  id             String       @id @default(cuid())
+  organizationId String
+  headline       String
+  body           Json
+  generatedAt    DateTime     @default(now())
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, generatedAt])
+}
+
+model SyncRun {
+  id             String       @id @default(cuid())
+  organizationId String
+  jobType        SyncJobType
+  status         JobStatus
+  requestId      String
+  errorSummary   String?
+  startedAt      DateTime     @default(now())
+  finishedAt     DateTime?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, startedAt])
+}
+

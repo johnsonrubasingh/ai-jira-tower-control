@@ -1,0 +1,16 @@
+.DS_Store
+node_modules
+.next
+.turbo
+dist
+coverage
+.env
+.env.local
+.env.production
+.env.preview
+pnpm-lock.yaml
+*.log
+.vercel
+apps/backend/generated
+apps/frontend/generated
+.data
